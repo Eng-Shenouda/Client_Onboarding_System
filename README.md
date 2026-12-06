@@ -2,7 +2,7 @@
 
 AI-powered digital onboarding and instalment shopping. This is the DEPI graduation project (case study: FlexiPay BNPL).
 
-**Live site:** this repo is hosted on GitHub Pages. The pages call the n8n backend at `https://shenouda116.app.n8n.cloud/webhook`.
+**Live site:** this repo is hosted on GitHub Pages. The pages call the n8n backend at `https://shenouda2026.app.n8n.cloud/webhook`.
 
 ## Pages
 | Customers | Platform | Staff |
