@@ -1,0 +1,39 @@
+# n8n (free Community Edition) + nginx gate (webhooks only) + ngrok free static domain.  Run:  docker compose up -d
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    environment:
+      - GENERIC_TIMEZONE=Africa/Cairo
+      - TZ=Africa/Cairo
+      - N8N_HOST=${NGROK_DOMAIN}
+      - N8N_PROTOCOL=https
+      - N8N_PORT=5678
+      - WEBHOOK_URL=https://${NGROK_DOMAIN}/
+      - N8N_PROXY_HOPS=1
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_PAYLOAD_SIZE_MAX=16
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=168
+    ports:
+      - "127.0.0.1:5678:5678"   # the editor is reachable from this computer only
+    volumes:
+      - n8n_data:/home/node/.n8n
+  gate:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on: [n8n]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./proxy.inc:/etc/nginx/proxy.inc:ro
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    depends_on: [gate]
+    command: http --url=${NGROK_DOMAIN} gate:8080
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+volumes:
+  n8n_data:
