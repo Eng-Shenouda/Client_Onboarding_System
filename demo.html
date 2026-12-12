@@ -1222,7 +1222,7 @@ const store = {
 };
 const Q = new URLSearchParams(location.search);
 const PATH_RE = /\/flexipay\/?$/;
-const N8N_DEFAULT = 'https://shenouda2026.app.n8n.cloud/webhook';     // used when the site is hosted outside n8n (GitHub Pages)
+const N8N_DEFAULT = 'https://shenouda2030.app.n8n.cloud/webhook';     // used when the site is hosted outside n8n (GitHub Pages)
 // the n8n account can change: open the site once with ?api=https://<your-n8n>/webhook and it is remembered in this browser (?api=reset clears it)
 const N8N = (() => { try { const a = Q.get('api'); if (a === 'reset') localStorage.removeItem('fp_api'); else if (a && /^https:\/\/[a-z0-9.-]+\/webhook\/?$/i.test(a)) localStorage.setItem('fp_api', a.replace(/\/$/, '')); return localStorage.getItem('fp_api') || N8N_DEFAULT; } catch (e) { return N8N_DEFAULT; } })();
 const ON_N8N = PATH_RE.test(location.pathname);
@@ -3313,7 +3313,7 @@ function mcover(m) {
 
 
 // ================================================================== welcome (role picker + staff / IT login) and the IT console
-const N8N_HOST = (() => { try { return new URL(N8N).origin; } catch (e) { return 'https://shenouda2026.app.n8n.cloud'; } })();
+const N8N_HOST = (() => { try { return new URL(N8N).origin; } catch (e) { return 'https://shenouda2030.app.n8n.cloud'; } })();
 const hex = s => s;
 PAGES.welcome = (arg) => {
   const step = ['customer', 'staff', 'it', 'merchant', 'mlogin', 'msignup'].includes(arg) ? arg : '';
