@@ -345,6 +345,12 @@ const FP = (() => {
         if (ex >= 0) m.products[ex] = v.p; else m.products.push(v.p);
         save(); return R(200, { ok: true, product: v.p, merchant: m });
       }
+      if (action === 'mx_store_delete') {
+        const pw = str(b.password), okpw = r.owner.legacy ? !!legacyOk(str(r.owner.email).toLowerCase(), pw) : ctx.verifyPw(pw, r.owner.pw);
+        if (!okpw) return err(401, 'BAD_CREDENTIALS');
+        kvs('mx:' + m.id, null); kvs('mxidx', (kvg('mxidx') || []).filter(x => x !== m.id)); kvs('mxs:' + a.h, null);
+        return R(200, { ok: true, reset: !!r.owner.legacy });
+      }
       if (action === 'mx_product_delete') { m.products = m.products.filter(p => p.id !== str(b.id)); save(); return R(200, { ok: true, merchant: m }); }
       return err(400, 'UNKNOWN_ACTION');
     }
