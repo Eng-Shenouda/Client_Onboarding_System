@@ -986,6 +986,12 @@ const FP = (() => {
         if (ex >= 0) m.products[ex] = v.p; else m.products.push(v.p);
         save(); return R(200, { ok: true, product: v.p, merchant: m });
       }
+      if (action === 'mx_store_delete') {
+        const pw = str(b.password), okpw = r.owner.legacy ? !!legacyOk(str(r.owner.email).toLowerCase(), pw) : ctx.verifyPw(pw, r.owner.pw);
+        if (!okpw) return err(401, 'BAD_CREDENTIALS');
+        kvs('mx:' + m.id, null); kvs('mxidx', (kvg('mxidx') || []).filter(x => x !== m.id)); kvs('mxs:' + a.h, null);
+        return R(200, { ok: true, reset: !!r.owner.legacy });
+      }
       if (action === 'mx_product_delete') { m.products = m.products.filter(p => p.id !== str(b.id)); save(); return R(200, { ok: true, merchant: m }); }
       return err(400, 'UNKNOWN_ACTION');
     }
@@ -3482,9 +3488,13 @@ PAGES.mdash = async (arg) => {
     <div><label class="f" for="mp-cat">${L('نوع النشاط', 'Category')}</label><select class="in" id="mp-cat">${Object.keys(CATS).map(k => `<option value="${k}" ${m.cat === k ? 'selected' : ''}>${esc(nm(CATS[k]))}</option>`).join('')}</select></div>${field('mp-city', L('المدينة', 'City'), { value: S.lang === 'ar' ? m.city_ar : m.city_en })}
     <div><label class="f">${L('لون البراند', 'Brand colour')}</label>${swatches(m.color, 'mpc')}</div>
     <div><label class="f">${L('اللوجو', 'Logo')}</label><div class="row">${brandMark(m)}<label class="btn ghost sm" style="cursor:pointer">${ic('image')} ${L('رفع لوجو', 'Upload')}<input type="file" id="mp-logo" accept="image/*" hidden></label><button type="button" class="btn ghost sm" id="mp-nologo">${L('لوجو تلقائي', 'Auto logo')}</button></div></div>
-    <div id="mp-e"></div><button class="btn lg">${L('حفظ', 'Save')}</button></form></div>`;
+    <div id="mp-e"></div><button class="btn lg">${L('حفظ', 'Save')}</button></form></div>
+    <div class="card" style="max-width:560px;margin-top:16px;border-color:var(--bad)"><h3 style="color:var(--bad)">${L('منطقة الخطر', 'Danger zone')}</h3><p class="muted small">${m.dyn ? L('حذف المحل بيمسحه نهائيًا بكل منتجاته والـ QR بتاعه.', 'Deleting removes the store, all its products and its QR permanently.') : L('ده محل أساسي، فالحذف بيرجّعه لحالته الأصلية (بيمسح تعديلاتك ومنتجاتك الجديدة).', 'This is a built-in store, so this resets it to its original state (your edits and new products are removed).')}</p>
+      <form id="mxdel" class="mxform">${field('md-pw', L('اكتب الباسورد للتأكيد', 'Enter your password to confirm'), { type: 'password' })}<div id="md-e"></div><button class="btn danger">${m.dyn ? L('احذف المحل نهائيًا', 'Delete store permanently') : L('رجّع المحل لحالته الأصلية', 'Reset store')}</button></form></div>`;
   return head + `<section><div class="wrap">${body}</div></section>`;
 };
+  document.addEventListener('submit', async ev => { if (!ev.target || ev.target.id !== 'mxdel') return; ev.preventDefault(); if (!confirm(L('متأكد؟ مش هتقدر ترجع في الحذف.', 'Are you sure? This cannot be undone.'))) return;
+    const r = await acct('mx_store_delete', { password: $('#md-pw').value }); if (!r.ok) return mxMsg('#md-e', mxErr(r.error)); toast(r.reset ? L('اتعمل Reset للمحل', 'Store reset') : L('اتحذف المحل ✔', 'Store deleted ✔')); mxOut(); S.mxName = ''; store.del('fp_mxname'); S.dynAt = 0; location.hash = '#welcome'; try { await refreshDyn(true); } catch (x) {} render(); });
 function mxBind(tab) {
   const f = $('#mxpf'); if (!f) return; let logo;
   $('#mp-logo').addEventListener('change', async ev => { const fl = ev.target.files[0]; if (!fl) return; try { logo = await shrinkImg(fl, 96, .8, 15000, 'image/png'); toast(L('اتحدد اللوجو. اضغط حفظ.', 'Logo selected. Press Save.')); } catch (e) { mxMsg('#mp-e', L('الصورة كبيرة أو غير مدعومة.', 'Image too large or unsupported.')); } });
